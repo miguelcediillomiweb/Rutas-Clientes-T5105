@@ -29,5 +29,5 @@ window.RouteMap = (() => {
     if(pts.length)map.fitBounds(L.latLngBounds(pts).pad(.18));
     setTimeout(()=>map.invalidateSize(),100);
   }
-  return {init,show};
+  let trackLine=null;\n  function drawTrack(points){\n    if(trackLine){map.removeLayer(trackLine);trackLine=null;}\n    if(points&&points.length>1){trackLine=L.polyline(points.map(p=>[p.lat,p.lng]),{color:"#0878f9",weight:5,opacity:.85}).addTo(map);}\n  }\n  return {init,show,drawTrack};
 })();
