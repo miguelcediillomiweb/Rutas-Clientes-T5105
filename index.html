@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10243a">
+  <title>Mis rutas | T5105</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div><small>RUTAS DE PREVENTA</small><h1>Mi recorrido</h1></div>
+    <span id="gpsStatus" class="status">GPS sin iniciar</span>
+  </header>
+  <main>
+    <section class="panel">
+      <h2>1. Elige el día</h2>
+      <div id="dayPicker" class="days" aria-label="Día de visita">
+        <button data-day="L">Lun</button><button data-day="M">Mar</button>
+        <button data-day="MI">Mié</button><button data-day="J">Jue</button>
+        <button data-day="V">Vie</button><button data-day="S">Sáb</button>
+      </div>
+      <button id="planButton" class="primary" disabled>PLANIFICAR MI RUTA</button>
+      <p id="message" class="message">Selecciona un día para comenzar.</p>
+    </section>
+    <section class="panel map-panel">
+      <div class="map-heading"><h2>2. Recorrido del día</h2><span id="customerCount">0 clientes</span></div>
+      <div id="map" role="application" aria-label="Mapa de clientes"></div>
+      <div class="map-legend"><span>● Tu ubicación</span><span>● Clientes</span></div>
+    </section>
+    <section class="panel">
+      <div class="map-heading"><h2>Orden sugerido</h2><span id="routeDistance"></span></div>
+      <ol id="routeList" class="route-list"><li>La ruta aparecerá al planificar.</li></ol>
+    </section>
+  </main>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/routes.js"></script>
+  <script src="assets/js/map.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
