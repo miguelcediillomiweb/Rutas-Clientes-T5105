@@ -22,6 +22,9 @@
         <button data-day="V">Vie</button><button data-day="S">Sáb</button>
       </div>
       <button id="planButton" class="primary" disabled>PLANIFICAR MI RUTA</button>
+      <button id="startRouteButton" class="secondary" disabled>INICIAR JORNADA Y REGISTRAR RECORRIDO</button>
+      <button id="finishRouteButton" class="danger" hidden>FINALIZAR JORNADA</button>
+      <p id="trackingStatus" class="tracking-status">El recorrido real se registrará mientras la página permanezca abierta.</p>
       <p id="message" class="message">Selecciona un día para comenzar.</p>
     </section>
     <section class="panel map-panel">
@@ -32,6 +35,7 @@
     <section class="panel">
       <div class="map-heading"><h2>Orden sugerido</h2><span id="routeDistance"></span></div>
       <ol id="routeList" class="route-list"><li>La ruta aparecerá al planificar.</li></ol>
+      <p id="saveStatus" class="save-status">Los registros se guardan en este dispositivo.</p>
     </section>
   </main>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
