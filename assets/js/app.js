@@ -1,8 +1,7 @@
-/* Controlador de pantalla. La carga de clientes se conecta al backend en la siguiente etapa. */
+/* Controlador de pantalla: GPS, clientes del día y orden sugerido. */
 (() => {
   let selectedDay="", currentPosition=null;
   const $=id=>document.getElementById(id);
-  const sampleCustomers=[]; // Se reemplazará por datos leídos desde Google Sheets.
   function say(t){$("message").textContent=t;}
   function getGPS(){
     return new Promise((resolve,reject)=>{
@@ -14,20 +13,39 @@
       );
     });
   }
+  function renderRoute(start, customers){
+    const result=RoutePlanner.nearestNeighbor(start,customers);
+    RouteMap.show(start,result.ordered);
+    $("customerCount").textContent=result.ordered.length+" clientes";
+    $("routeDistance").textContent="Aproximado en línea recta: "+result.totalKm.toFixed(1)+" km";
+    const list=$("routeList");list.innerHTML="";
+    result.ordered.forEach((c,i)=>{
+      const li=document.createElement("li");
+      li.textContent=(i+1)+". "+(c.name||"Cliente")+" · "+c.id;
+      list.appendChild(li);
+    });
+    if(!result.ordered.length)list.innerHTML="<li>No hay clientes programados para este día.</li>";
+    say("Ruta sugerida lista. Se ordenó desde tu ubicación GPS; no se fijó un destino final.");
+  }
   document.querySelectorAll("#dayPicker button").forEach(btn=>btn.addEventListener("click",()=>{
     selectedDay=btn.dataset.day;
     document.querySelectorAll("#dayPicker button").forEach(b=>b.classList.toggle("active",b===btn));
-    $("planButton").disabled=false;say("Día seleccionado. Pulsa planificar para usar tu GPS.");
+    $("planButton").disabled=false;say("Día seleccionado. Pulsa planificar para cargar sus clientes y usar tu GPS.");
   }));
   $("planButton").addEventListener("click",async()=>{
-    $("planButton").disabled=true;$("gpsStatus").textContent="Buscando GPS…";say("Obteniendo tu ubicación actual…");
+    if(!selectedDay)return;
+    $("planButton").disabled=true;$("gpsStatus").textContent="Buscando GPS…";
+    $("customerCount").textContent="Cargando…";say("Obteniendo ubicación GPS y clientes del día…");
     try{
-      currentPosition=await getGPS();$("gpsStatus").textContent="GPS localizado";
-      if(!APP_CONFIG.API_URL){say("GPS listo. Falta conectar Google Sheets para cargar los clientes del día.");RouteMap.show(currentPosition,[]);return;}
-      // La conexión segura con Apps Script se incorpora al configurar su URL.
-      say("GPS listo. Preparando los clientes del día seleccionado.");
-    }catch(e){$("gpsStatus").textContent="GPS no disponible";say("No se pudo obtener el GPS: "+e.message);}
-    finally{$("planButton").disabled=false;}
+      const results=await Promise.all([getGPS(),RouteAPI.customers(selectedDay)]);
+      currentPosition=results[0];const response=results[1];
+      if(!response || response.ok!==true)throw new Error(response?.error||"La API no devolvió una respuesta válida.");
+      $("gpsStatus").textContent="GPS localizado";
+      renderRoute(currentPosition,response.customers||[]);
+    }catch(e){
+      $("gpsStatus").textContent="No disponible";$("customerCount").textContent="—";
+      say("No se pudo planificar: "+e.message);
+    }finally{$("planButton").disabled=false;}
   });
   window.addEventListener("load",()=>RouteMap.init());
 })();
